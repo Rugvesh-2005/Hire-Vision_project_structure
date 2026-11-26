@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Questions - AI Interview System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .questions-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .question-type {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .type-hr {
+            background: #cfe2ff;
+            color: #084298;
+        }
+        
+        .type-aptitude {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .type-technical {
+            background: #f8d7da;
+            color: #842029;
+        }
+        
+        .question-text {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .question-details {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .question-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .options-list {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .option-item {
+            margin-bottom: 5px;
+            padding: 5px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .correct-option {
+            background: #d1e7dd;
+            border-left: 3px solid #198754;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 600px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .option-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .option-row input {
+            flex: 1;
+        }
+        
+        .add-option-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🎯 AI Interview</div>
+        <div class="nav-item" onclick="window.location.href='/hr_dashboard'">
+            <span>📊 Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/hr/interviews'">
+            <span>🎥 Interviews</span>
+        </div>
+        <div class="nav-item active">
+            <span>❓ Questions</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/hr/candidates'">
+            <span>👥 Candidates</span>
+        </div>
+       
+        <div class="nav-item" style="margin-top: 50px;" onclick="window.location.href='/logout'">
+            <span>🚪 Logout</span>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>Question Bank</h1>
+            <button class="btn" onclick="showAddQuestionModal()">+ Add New Question</button>
+        </div>
+        
+        <div class="questions-container">
+            {% if questions %}
+                {% for question in questions %}
+                <div class="question-card">
+                    <div class="question-header">
+                        <div>
+                            <h3>{{ question.type|title }} Question</h3>
+                            <div class="question-details">
+                                Difficulty: {{ question.difficulty|title }} | 
+                                Role: {{ question.job_role|title if question.job_role else 'General' }}
+                            </div>
+                        </div>
+                        <span class="question-type type-{{ question.type }}">{{ question.type }}</span>
+                    </div>
+                    
+                    <div class="question-text">
+                        {{ question.text }}
+                    </div>
+                    
+                    {% if question.options %}
+                    <div class="options-list">
+                        {% for option in question.options %}
+                        <div class="option-item {% if option == question.correct_answer %}correct-option{% endif %}">
+                            {{ option }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="question-actions">
+                        <button class="btn btn-secondary" onclick="editQuestion('{{ question._id }}')">Edit</button>
+                        <button class="btn" onclick="deleteQuestion('{{ question._id }}')">Delete</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 50px; grid-column: 1 / -1;">
+                    <h3>No Questions Found</h3>
+                    <p>Add your first question to get started!</p>
+                    <button class="btn" onclick="showAddQuestionModal()">Add Question</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Add Question Modal -->
+    <div class="modal" id="addQuestionModal">
+        <div class="modal-content">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Add New Question</h2>
+                <button class="close-btn" onclick="closeModal('addQuestionModal')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666;">×</button>
+            </div>
+            <form id="addQuestionForm">
+                <div class="form-group">
+                    <label>Question Type</label>
+                    <select id="questionType" required onchange="toggleQuestionFields()">
+                        <option value="">Select Type</option>
+                        <option value="hr">HR Question</option>
+                        <option value="aptitude">Aptitude Question</option>
+                        <option value="technical">Technical Question</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <textarea id="questionText" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Job Role</label>
+                    <select id="questionJobRole">
+                        <option value="general">General</option>
+                        <option value="software_engineer">Software Engineer</option>
+                        <option value="data_scientist">Data Scientist</option>
+                        <option value="web_developer">Web Developer</option>
+                        <option value="ai_engineer">AI Engineer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Difficulty Level</label>
+                    <select id="questionDifficulty">
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+                
+                <!-- Options for aptitude questions -->
+                <div id="optionsSection" style="display: none;">
+                    <label>Options</label>
+                    <div id="optionsContainer">
+                        <div class="option-row">
+                            <input type="text" placeholder="Option 1" class="option-input">
+                            <input type="radio" name="correctOption" value="0"> Correct
+                        </div>
+                        <div class="option-row">
+                            <input type="text" placeholder="Option 2" class="option-input">
+                            <input type="radio" name="correctOption" value="1"> Correct
+                        </div>
+                    </div>
+                    <button type="button" class="add-option-btn" onclick="addOption()">+ Add Option</button>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Add Question</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let optionCount = 2;
+        
+        function showAddQuestionModal() {
+            document.getElementById('addQuestionModal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        function toggleQuestionFields() {
+            const type = document.getElementById('questionType').value;
+            const optionsSection = document.getElementById('optionsSection');
+            
+            if (type === 'aptitude') {
+                optionsSection.style.display = 'block';
+            } else {
+                optionsSection.style.display = 'none';
+            }
+        }
+        
+        function addOption() {
+            const container = document.getElementById('optionsContainer');
+            const optionRow = document.createElement('div');
+            optionRow.className = 'option-row';
+            optionRow.innerHTML = `
+                <input type="text" placeholder="Option ${optionCount + 1}" class="option-input">
+                <input type="radio" name="correctOption" value="${optionCount}"> Correct
+            `;
+            container.appendChild(optionRow);
+            optionCount++;
+        }
+        
+        async function deleteQuestion(questionId) {
+            if (confirm('Are you sure you want to delete this question?')) {
+                // In a real app, you would send a DELETE request to the server
+                alert(`Question ${questionId} would be deleted in a real app`);
+            }
+        }
+        
+        function editQuestion(questionId) {
+            alert(`Edit question ${questionId} - This would open an edit modal in a real app`);
+        }
+        
+        // Add question form submission
+        document.getElementById('addQuestionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const type = document.getElementById('questionType').value;
+            const text = document.getElementById('questionText').value;
+            const jobRole = document.getElementById('questionJobRole').value;
+            const difficulty = document.getElementById('questionDifficulty').value;
+            
+            const questionData = {
+                type: type,
+                text: text,
+                job_role: jobRole,
+                difficulty: difficulty
+            };
+            
+            // Add options for aptitude questions
+            if (type === 'aptitude') {
+                const optionInputs = document.querySelectorAll('.option-input');
+                const options = Array.from(optionInputs).map(input => input.value).filter(val => val.trim() !== '');
+                
+                const correctOptionRadio = document.querySelector('input[name="correctOption"]:checked');
+                const correctAnswer = correctOptionRadio ? options[parseInt(correctOptionRadio.value)] : options[0];
+                
+                questionData.options = options;
+                questionData.correct_answer = correctAnswer;
+            }
+            
+            try {
+                const response = await fetch('/api/add_question', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(questionData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Question added successfully!');
+                    closeModal('addQuestionModal');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to add question'));
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        });
+        
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

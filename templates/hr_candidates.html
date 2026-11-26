@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Candidates - AI Interview System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .candidate-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .candidate-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .candidate-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .candidate-info h3 {
+            margin-bottom: 5px;
+        }
+        
+        .candidate-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .candidate-skills {
+            margin: 15px 0;
+        }
+        
+        .skill-tag {
+            display: inline-block;
+            background: #e9ecef;
+            color: #495057;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin: 2px;
+            font-size: 0.8em;
+        }
+        
+        .candidate-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .empty-state p {
+            color: #999;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🎯 AI Interview</div>
+        <div class="nav-item" onclick="window.location.href='/hr_dashboard'">
+            <span>📊 Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/hr/interviews'">
+            <span>🎥 Interviews</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/hr/questions'">
+            <span>❓ Questions</span>
+        </div>
+        <div class="nav-item active">
+            <span>👥 Candidates</span>
+        </div>
+       
+        <div class="nav-item" style="margin-top: 50px;" onclick="window.location.href='/logout'">
+            <span>🚪 Logout</span>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>Candidates</h1>
+            <button class="btn" onclick="inviteCandidate()">+ Invite Candidate</button>
+        </div>
+        
+        <div class="candidates-grid">
+            {% if candidates %}
+                {% for candidate in candidates %}
+                <div class="candidate-card">
+                    <div class="candidate-header">
+                        <div class="candidate-avatar">
+                            {{ candidate.name[0] if candidate.name else 'C' }}
+                        </div>
+                        <div class="candidate-info">
+                            <h3>{{ candidate.name or 'Unknown Candidate' }}</h3>
+                            <p>{{ candidate.email }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if candidate.resume and candidate.resume.skills %}
+                    <div class="candidate-skills">
+                        {% for skill in candidate.resume.skills[:5] %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                        {% if candidate.resume.skills|length > 5 %}
+                        <span class="skill-tag">+{{ candidate.resume.skills|length - 5 }} more</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="candidate-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">{% if candidate.resume and candidate.resume.experience %}{{ candidate.resume.experience|length }}{% else %}0{% endif %}</div>
+                            <div class="stat-label">Experience</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{% if candidate.resume and candidate.resume.education %}{{ candidate.resume.education|length }}{% else %}0{% endif %}</div>
+                            <div class="stat-label">Education</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">
+                                {% if candidate.resume %}
+                                <button class="btn" style="padding: 5px 10px; font-size: 0.8rem;" onclick="viewCandidate('{{ candidate._id }}')">View</button>
+                                {% else %}
+                                <span style="color: #999;">No Resume</span>
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">Profile</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>No Candidates Found</h3>
+                    <p>Invite candidates to apply for interviews.</p>
+                    <button class="btn" onclick="inviteCandidate()">Invite Your First Candidate</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function inviteCandidate() {
+            const email = prompt('Enter candidate email address:');
+            if (email) {
+                // In a real app, you would send an invitation email
+                alert(`Invitation sent to ${email}`);
+            }
+        }
+        
+        function viewCandidate(candidateId) {
+            // In a real app, you would navigate to candidate details page
+            alert(`View candidate ${candidateId} details`);
+        }
+    </script>
+</body>
+</html>

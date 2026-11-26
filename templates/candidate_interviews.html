@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Interviews - AI Interview System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .interview-list {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .interview-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+        
+        .interview-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .interview-info h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .interview-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.in-progress {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+        }
+        
+        .empty-state p {
+            margin-bottom: 20px;
+        }
+        
+        .tab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            border-color: #667eea;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .score-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🎯 AI Interview</div>
+        <div class="nav-item" onclick="window.location.href='/candidate_dashboard'">
+            <span>🏠 Dashboard</span>
+        </div>
+        <div class="nav-item active">
+            <span>🎥 My Interviews</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/candidate/profile'">
+            <span>👤 Profile</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/candidate/practice'">
+            <span>💪 Practice</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/upload_resume'">
+            <span>📄 Upload Resume</span>
+        </div>
+        <div class="nav-item" style="margin-top: 50px;" onclick="window.location.href='/logout'">
+            <span>🚪 Logout</span>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>My Interviews</h1>
+            <button class="btn" onclick="requestInterview()">Request New Interview</button>
+        </div>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="filterInterviews('all')">All Interviews</div>
+            <div class="tab" onclick="filterInterviews('upcoming')">Upcoming</div>
+            <div class="tab" onclick="filterInterviews('completed')">Completed</div>
+            <div class="tab" onclick="filterInterviews('pending')">Pending</div>
+        </div>
+        
+        <div class="interview-list">
+            {% if interviews %}
+                {% for interview in interviews %}
+                <div class="interview-item" data-status="{{ interview.status }}">
+                    <div class="interview-info">
+                        <h4>{{ interview.title }}
+                            {% if interview.final_score %}
+                            <span class="score-badge">{{ interview.final_score }}%</span>
+                            {% endif %}
+                        </h4>
+                        <p>Role: {{ interview.job_role }} | 
+                           Scheduled: {{ interview.created_at.strftime('%Y-%m-%d %H:%M') if interview.created_at else 'Not set' }}</p>
+                        {% if interview.description %}
+                        <p>{{ interview.description }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="interview-actions">
+                        <span class="status {{ interview.status }}">{{ interview.status }}</span>
+                        {% if interview.status == 'pending' or interview.status == 'scheduled' %}
+                        <button class="btn" onclick="startInterview('{{ interview._id }}')">Start Interview</button>
+                        {% elif interview.status == 'in-progress' %}
+                        <button class="btn" onclick="continueInterview('{{ interview._id }}')">Continue</button>
+                        {% elif interview.status == 'completed' %}
+                        <button class="btn" onclick="viewResults('{{ interview._id }}')">View Results</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>No Interviews Found</h3>
+                    <p>You haven't been scheduled for any interviews yet.</p>
+                    <button class="btn" onclick="requestInterview()">Request an Interview</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function filterInterviews(filter) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const interviewItems = document.querySelectorAll('.interview-item');
+            
+            if (filter === 'all') {
+                interviewItems.forEach(item => item.style.display = 'flex');
+                tabs[0].classList.add('active');
+            } else {
+                interviewItems.forEach(item => {
+                    if (item.dataset.status === filter) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                // Activate the corresponding tab
+                document.querySelectorAll('.tab').forEach((tab, index) => {
+                    if (tab.textContent.toLowerCase().includes(filter)) {
+                        tab.classList.add('active');
+                    }
+                });
+            }
+        }
+        
+        function requestInterview() {
+            alert('Interview request feature would be implemented here. In a real application, this would send a request to HR.');
+        }
+        
+        function startInterview(interviewId) {
+            window.location.href = `/interview/${interviewId}`;
+        }
+        
+        function continueInterview(interviewId) {
+            window.location.href = `/interview/${interviewId}`;
+        }
+        
+        function viewResults(interviewId) {
+            window.location.href = `/results/${interviewId}`;
+        }
+        
+        // Initialize with all interviews showing
+        document.addEventListener('DOMContentLoaded', () => {
+            filterInterviews('all');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - AI Interview System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .profile-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+        
+        .profile-sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+        
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .profile-email {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .profile-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .profile-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .profile-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-header h3 {
+            color: #333;
+        }
+        
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill-tag {
+            background: #e9ecef;
+            color: #495057;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .experience-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .experience-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .experience-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .experience-company {
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .experience-duration {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .experience-description {
+            margin-top: 10px;
+            color: #555;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        
+        .edit-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🎯 AI Interview</div>
+        <div class="nav-item" onclick="window.location.href='/candidate_dashboard'">
+            <span>🏠 Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/candidate/interviews'">
+            <span>🎥 My Interviews</span>
+        </div>
+        <div class="nav-item active">
+            <span>👤 Profile</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/candidate/practice'">
+            <span>💪 Practice</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='/upload_resume'">
+            <span>📄 Upload Resume</span>
+        </div>
+        <div class="nav-item" style="margin-top: 50px;" onclick="window.location.href='/logout'">
+            <span>🚪 Logout</span>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>My Profile</h1>
+            <button class="btn" onclick="editProfile()">Edit Profile</button>
+        </div>
+        
+        <div class="profile-container">
+            <div class="profile-sidebar">
+                <div class="profile-avatar">
+                    {{ user.name[0] if user.name else 'U' }}
+                </div>
+                <div class="profile-name">{{ user.name or 'User' }}</div>
+                <div class="profile-email">{{ user.email }}</div>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">
+                            {% if resume and resume.experience %}{{ resume.experience|length }}{% else %}0{% endif %}
+                        </div>
+                        <div class="stat-label">Experience</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">
+                            {% if resume and resume.skills %}{{ resume.skills|length }}{% else %}0{% endif %}
+                        </div>
+                        <div class="stat-label">Skills</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <button class="btn" onclick="window.location.href='/upload_resume'" style="width: 100%;">
+                        {% if resume %}Update Resume{% else %}Upload Resume{% endif %}
+                    </button>
+                </div>
+            </div>
+            
+            <div class="profile-content">
+                <!-- Skills Section -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3>Skills</h3>
+                        <button class="edit-btn" onclick="editSkills()">Edit</button>
+                    </div>
+                    
+                    {% if resume and resume.skills %}
+                    <div class="skills-container">
+                        {% for skill in resume.skills %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <p>No skills added yet. Upload your resume to automatically extract skills.</p>
+                        <button class="btn" onclick="window.location.href='/upload_resume'" style="margin-top: 10px;">
+                            Upload Resume
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Experience Section -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3>Work Experience</h3>
+                        <button class="edit-btn" onclick="editExperience()">Add</button>
+                    </div>
+                    
+                    {% if resume and resume.experience %}
+                        {% for exp in resume.experience %}
+                        <div class="experience-item">
+                            <div class="experience-title">{{ exp.text or 'Experience' }}</div>
+                            <div class="experience-company">{{ exp.company or 'Company' }}</div>
+                            <div class="experience-duration">
+                                {% if exp.duration %}{{ exp.duration }} year{% if exp.duration > 1 %}s{% endif %}{% endif %}
+                            </div>
+                            {% if exp.description %}
+                            <div class="experience-description">{{ exp.description }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <p>No work experience added yet. Upload your resume to automatically extract experience.</p>
+                        <button class="btn" onclick="window.location.href='/upload_resume'" style="margin-top: 10px;">
+                            Upload Resume
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Education Section -->
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h3>Education</h3>
+                        <button class="edit-btn" onclick="editEducation()">Add</button>
+                    </div>
+                    
+                    {% if resume and resume.education %}
+                        {% for edu in resume.education %}
+                        <div class="experience-item">
+                            <div class="experience-title">{{ edu.degree or 'Degree' }}</div>
+                            <div class="experience-company">{{ edu.institution or 'Institution' }}</div>
+                            {% if edu.year %}
+                            <div class="experience-duration">Graduated: {{ edu.year }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <p>No education information added yet.</p>
+                        <button class="edit-btn" onclick="editEducation()">Add Education</button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function editProfile() {
+            alert('Profile editing feature would be implemented here.');
+        }
+        
+        function editSkills() {
+            alert('Skills editing feature would be implemented here.');
+        }
+        
+        function editExperience() {
+            alert('Experience editing feature would be implemented here.');
+        }
+        
+        function editEducation() {
+            alert('Education editing feature would be implemented here.');
+        }
+    </script>
+</body>
+</html>

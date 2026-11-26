@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Analytics - AI Interview System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .nav-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header h1 {
+            color: #333;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+        
+        .analytics-table {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9ff;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8f9ff;
+        }
+        
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-in-progress {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        select {
+            padding: 8px 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 6px;
+            background: white;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🎯 AI Interview</div>
+        <a href="/hr_dashboard" class="nav-item">
+            <span>📊 Dashboard</span>
+        </a>
+        <a href="/hr/interviews" class="nav-item">
+            <span>🎥 Interviews</span>
+        </a>
+        <a href="/hr/questions" class="nav-item">
+            <span>❓ Questions</span>
+        </a>
+        <a href="/hr/candidates" class="nav-item">
+            <span>👥 Candidates</span>
+        </a>
+        <a href="/hr/analytics" class="nav-item active">
+            <span>📈 Analytics</span>
+        </a>
+        <a href="/logout" class="nav-item" style="margin-top: 50px;">
+            <span>🚪 Logout</span>
+        </a>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>Analytics Dashboard</h1>
+            <div class="filter-container">
+                <select id="timeFilter">
+                    <option value="7days">Last 7 Days</option>
+                    <option value="30days">Last 30 Days</option>
+                    <option value="90days">Last 90 Days</option>
+                    <option value="all">All Time</option>
+                </select>
+                <button class="btn" onclick="updateAnalytics()">Update</button>
+                <button class="btn download-btn" onclick="downloadReport()">📥 Export Report</button>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p>Loading analytics data...</p>
+        </div>
+        
+        <div id="analyticsContent">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalInterviews">{{ total_interviews }}</div>
+                    <div class="stat-label">Total Interviews</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completedInterviews">{{ status_counts.completed }}</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="inProgressInterviews">{{ status_counts['in-progress'] }}</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgScore">{{ "%.1f"|format(avg_score) }}%</div>
+                    <div class="stat-label">Avg. Score</div>
+                </div>
+            </div>
+            
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Interview Status Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Job Role Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="roleChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Interview Trends</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Question Performance</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="questionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analytics-table">
+                <h3>Recent Interview Results</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Job Role</th>
+                            <th>Status</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentInterviews">
+                        {% for interview in recent_interviews %}
+                        <tr>
+                            <td>{{ interview.candidate_name }}</td>
+                            <td>{{ interview.job_role }}</td>
+                            <td>
+                                <span class="status-badge status-{{ interview.status|replace(' ', '-')|lower }}">
+                                    {{ interview.status|title }}
+                                </span>
+                            </td>
+                            <td>{{ interview.score }}</td>
+                            <td>{{ interview.date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let statusChart, roleChart, trendChart, questionChart;
+        
+        // Initialize charts with data from template
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+        });
+        
+        function initializeCharts() {
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            statusChart = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'In Progress', 'Pending', 'Rejected'],
+                    datasets: [{
+                        data: [
+                            {{ status_counts.completed }},
+                            {{ status_counts['in-progress'] }},
+                            {{ status_counts.pending }},
+                            {{ status_counts.rejected }}
+                        ],
+                        backgroundColor: [
+                            '#28a745',
+                            '#17a2b8',
+                            '#ffc107',
+                            '#dc3545'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.raw;
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Role Chart
+            const roleCtx = document.getElementById('roleChart').getContext('2d');
+            const jobRoles = {{ job_role_counts|tojson }};
+            
+            roleChart = new Chart(roleCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(jobRoles),
+                    datasets: [{
+                        label: 'Number of Interviews',
+                        data: Object.values(jobRoles),
+                        backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                        borderColor: 'rgb(102, 126, 234)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Trend Chart
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+            const monthlyData = {{ monthly_data|tojson }};
+            
+            trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: monthlyData.map(item => item.month),
+                    datasets: [{
+                        label: 'Interviews per Month',
+                        data: monthlyData.map(item => item.count),
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        borderColor: 'rgb(255, 99, 132)',
+                        borderWidth: 2,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Question Performance Chart
+            const questionCtx = document.getElementById('questionChart').getContext('2d');
+            const questionData = {{ question_performance|tojson }};
+            
+            questionChart = new Chart(questionCtx, {
+                type: 'radar',
+                data: {
+                    labels: questionData.map(item => item.question),
+                    datasets: [{
+                        label: 'Average Score',
+                        data: questionData.map(item => item.avg_score),
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgb(54, 162, 235)',
+                        pointBackgroundColor: 'rgb(54, 162, 235)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        async function updateAnalytics() {
+            const timeFilter = document.getElementById('timeFilter').value;
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('analyticsContent').style.display = 'none';
+            
+            try {
+                // Fetch new data from API
+                const response = await fetch(`/hr/api/analytics?time_filter=${timeFilter}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateDashboard(data.data);
+                } else {
+                    alert('Failed to update analytics');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating analytics');
+            } finally {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyticsContent').style.display = 'block';
+            }
+        }
+        
+        function updateDashboard(data) {
+            // Update stats
+            document.getElementById('totalInterviews').textContent = data.total_interviews;
+            document.getElementById('completedInterviews').textContent = data.status_counts.completed;
+            document.getElementById('inProgressInterviews').textContent = data.status_counts['in-progress'];
+            document.getElementById('avgScore').textContent = `${data.avg_score.toFixed(1)}%`;
+            
+            // Update status chart
+            statusChart.data.datasets[0].data = [
+                data.status_counts.completed,
+                data.status_counts['in-progress'],
+                data.status_counts.pending,
+                data.status_counts.rejected || 0
+            ];
+            statusChart.update();
+            
+            // Update role chart
+            const roles = Object.keys(data.job_role_counts);
+            const roleCounts = Object.values(data.job_role_counts);
+            
+            roleChart.data.labels = roles;
+            roleChart.data.datasets[0].data = roleCounts;
+            roleChart.update();
+            
+            // Update trend chart
+            const months = data.monthly_data.map(item => item.month);
+            const counts = data.monthly_data.map(item => item.count);
+            
+            trendChart.data.labels = months;
+            trendChart.data.datasets[0].data = counts;
+            trendChart.update();
+            
+            // Update question chart
+            const questions = data.question_performance.map(item => item.question);
+            const scores = data.question_performance.map(item => item.avg_score);
+            
+            questionChart.data.labels = questions;
+            questionChart.data.datasets[0].data = scores;
+            questionChart.update();
+            
+            // Update recent interviews table
+            const tableBody = document.getElementById('recentInterviews');
+            tableBody.innerHTML = '';
+            
+            data.recent_interviews.forEach(interview => {
+                const statusClass = `status-${interview.status.replace(' ', '-').toLowerCase()}`;
+                const row = `
+                    <tr>
+                        <td>${interview.candidate_name}</td>
+                        <td>${interview.job_role}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">
+                                ${interview.status.charAt(0).toUpperCase() + interview.status.slice(1)}
+                            </span>
+                        </td>
+                        <td>${interview.score}</td>
+                        <td>${interview.date}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+        
+        function downloadReport() {
+            const timeFilter = document.getElementById('timeFilter').value;
+            const filterText = {
+                '7days': 'Last 7 Days',
+                '30days': 'Last 30 Days',
+                '90days': 'Last 90 Days',
+                'all': 'All Time'
+            }[timeFilter];
+            
+            // Create report data
+            const reportData = {
+                generated: new Date().toLocaleString(),
+                filter: filterText,
+                stats: {
+                    totalInterviews: document.getElementById('totalInterviews').textContent,
+                    completed: document.getElementById('completedInterviews').textContent,
+                    inProgress: document.getElementById('inProgressInterviews').textContent,
+                    avgScore: document.getElementById('avgScore').textContent
+                },
+                charts: [
+                    'Interview Status Distribution',
+                    'Job Role Distribution',
+                    'Interview Trends',
+                    'Question Performance'
+                ]
+            };
+            
+            // Convert to CSV
+            let csvContent = "AI Interview System - Analytics Report\n";
+            csvContent += `Generated: ${reportData.generated}\n`;
+            csvContent += `Time Filter: ${reportData.filter}\n\n`;
+            csvContent += "Statistics\n";
+            csvContent += "Metric,Value\n";
+            csvContent += `Total Interviews,${reportData.stats.totalInterviews}\n`;
+            csvContent += `Completed Interviews,${reportData.stats.completed}\n`;
+            csvContent += `In Progress Interviews,${reportData.stats.inProgress}\n`;
+            csvContent += `Average Score,${reportData.stats.avgScore}\n\n`;
+            csvContent += "Charts Included:\n";
+            reportData.charts.forEach(chart => {
+                csvContent += `${chart}\n`;
+            });
+            
+            // Download file
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `analytics-report-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

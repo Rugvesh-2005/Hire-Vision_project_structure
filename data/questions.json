@@ -1,0 +1,96 @@
+{
+  "hr_questions": [
+    {
+      "type": "hr",
+      "job_role": "general",
+      "text": "Tell me about yourself and your background.",
+      "difficulty": "easy"
+    },
+    {
+      "type": "hr",
+      "job_role": "general",
+      "text": "Why do you want to work for our company?",
+      "difficulty": "medium"
+    },
+    {
+      "type": "hr",
+      "job_role": "general",
+      "text": "What are your greatest strengths and weaknesses?",
+      "difficulty": "medium"
+    },
+    {
+      "type": "hr",
+      "job_role": "general",
+      "text": "Describe a challenging situation at work and how you handled it.",
+      "difficulty": "hard"
+    }
+  ],
+  "aptitude_questions": [
+    {
+      "type": "aptitude",
+      "text": "If a train travels at 60 km/h for 2 hours, how far does it travel?",
+      "options": ["100 km", "120 km", "140 km", "160 km"],
+      "correct_answer": "120 km",
+      "difficulty": "easy"
+    },
+    {
+      "type": "aptitude",
+      "text": "What is 25% of 200?",
+      "options": ["25", "50", "75", "100"],
+      "correct_answer": "50",
+      "difficulty": "easy"
+    },
+    {
+      "type": "aptitude",
+      "text": "If 3x + 5 = 20, what is x?",
+      "options": ["3", "4", "5", "6"],
+      "correct_answer": "5",
+      "difficulty": "medium"
+    },
+    {
+      "type": "aptitude",
+      "text": "What comes next in the sequence: 2, 4, 8, 16, ___?",
+      "options": ["24", "32", "64", "128"],
+      "correct_answer": "32",
+      "difficulty": "medium"
+    }
+  ],
+  "technical_questions": [
+    {
+      "type": "technical",
+      "domain": "software_engineer",
+      "text": "Explain the difference between abstract class and interface in OOP.",
+      "difficulty": "medium"
+    },
+    {
+      "type": "technical",
+      "domain": "software_engineer",
+      "text": "What is the difference between HTTP and HTTPS?",
+      "difficulty": "easy"
+    },
+    {
+      "type": "technical",
+      "domain": "data_scientist",
+      "text": "What is the difference between supervised and unsupervised learning?",
+      "difficulty": "easy"
+    },
+    {
+      "type": "technical",
+      "domain": "data_scientist",
+      "text": "Explain what a p-value is in statistics.",
+      "difficulty": "hard"
+    },
+    {
+      "type": "technical",
+      "domain": "web_developer",
+      "text": "What are the differences between REST and GraphQL?",
+      "difficulty": "medium"
+    },
+    {
+      "type": "technical",
+      "domain": "ai_engineer",
+      "text": "Explain the concept of attention mechanism in transformers.",
+      "difficulty": "hard"
+    }
+  ]
+}

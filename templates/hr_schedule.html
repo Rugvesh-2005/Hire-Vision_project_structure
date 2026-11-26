@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Interview - AI Interview System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            padding: 30px 20px;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .nav-item {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            color: #667eea;
+            transform: translateX(5px);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            padding: 40px;
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eef2ff;
+        }
+        
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        
+        .schedule-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin: 0 auto;
+            border: 1px solid #eef2ff;
+        }
+        
+        .form-section {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #eef2ff;
+        }
+        
+        .section-title {
+            color: #2d3748;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #444;
+            font-size: 1rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e1e5eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #eef2ff;
+        }
+        
+        .candidate-search {
+            position: relative;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #eef2ff;
+            border-radius: 12px;
+            margin-top: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: none;
+        }
+        
+        .candidate-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eef2ff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .candidate-item:hover {
+            background: #f8f9ff;
+        }
+        
+        .candidate-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .candidate-info h4 {
+            margin-bottom: 5px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .candidate-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .question-preview {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 15px;
+        }
+        
+        .question-item {
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #c3e6cb;
+            display: none;
+        }
+        
+        .error-message {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #f5c6cb;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 20px;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 30px 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .schedule-container {
+                padding: 25px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🎯 AI Interview</div>
+        <a href="/hr_dashboard" class="nav-item">
+            <span>📊 Dashboard</span>
+        </a>
+        <a href="/hr/interviews" class="nav-item">
+            <span>🎥 Interviews</span>
+        </a>
+        <a href="/hr/questions" class="nav-item">
+            <span>❓ Questions</span>
+        </a>
+        <a href="/hr/candidates" class="nav-item">
+            <span>👥 Candidates</span>
+        </a>
+        <a href="/hr/schedule" class="nav-item active">
+            <span>📅 Schedule</span>
+        </a>
+        <div style="margin-top: 50px;">
+            <a href="/logout" class="nav-item">
+                <span>🚪 Logout</span>
+            </a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="header">
+            <h1>Schedule New Interview</h1>
+            <button class="btn btn-secondary" onclick="window.location.href='/hr_dashboard'">
+                <span>←</span>
+                <span>Back to Dashboard</span>
+            </button>
+        </div>
+        
+        <!-- Messages -->
+        <div id="successMessage" class="success-message">
+            ✅ Interview scheduled successfully! Candidate has been notified.
+        </div>
+        
+        <div id="errorMessage" class="error-message">
+            ❌ Error scheduling interview. Please try again.
+        </div>
+        
+        <div class="schedule-container">
+            <form id="scheduleForm">
+                <!-- Candidate Section -->
+                <div class="form-section">
+                    <h2 class="section-title">👤 Candidate Information</h2>
+                    
+                    <div class="form-group candidate-search">
+                        <label class="form-label">Search Candidate</label>
+                        <input type="text" 
+                               id="candidateSearch" 
+                               class="form-control" 
+                               placeholder="Type candidate name or email..."
+                               autocomplete="off">
+                        
+                        <div class="search-results" id="candidateResults">
+                            <!-- Candidate results will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="candidateEmail">Candidate Email *</label>
+                            <input type="email" 
+                                   id="candidateEmail" 
+                                   name="candidate_email" 
+                                   class="form-control" 
+                                   required
+                                   placeholder="candidate@example.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="candidateName">Candidate Name *</label>
+                            <input type="text" 
+                                   id="candidateName" 
+                                   name="candidate_name" 
+                                   class="form-control" 
+                                   required
+                                   placeholder="John Doe">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Interview Details -->
+                <div class="form-section">
+                    <h2 class="section-title">📝 Interview Details</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="interviewTitle">Interview Title *</label>
+                        <input type="text" 
+                               id="interviewTitle" 
+                               name="interview_title" 
+                               class="form-control" 
+                               required
+                               placeholder="e.g., Software Engineer Interview - Technical Round">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="jobRole">Job Role *</label>
+                            <select id="jobRole" name="job_role" class="form-control" required>
+                                <option value="">Select a job role</option>
+                                <option value="Software Engineer">Software Engineer</option>
+                                <option value="Data Scientist">Data Scientist</option>
+                                <option value="Web Developer">Web Developer</option>
+                                <option value="Frontend Developer">Frontend Developer</option>
+                                <option value="Backend Developer">Backend Developer</option>
+                                <option value="Full Stack Developer">Full Stack Developer</option>
+                                <option value="Mobile Developer">Mobile Developer</option>
+                                <option value="DevOps Engineer">DevOps Engineer</option>
+                                <option value="ML Engineer">ML Engineer</option>
+                                <option value="QA Engineer">QA Engineer</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="interviewType">Interview Type *</label>
+                            <select id="interviewType" name="interview_type" class="form-control" required>
+                                <option value="live">Live AI Interview</option>
+                                <option value="practice">Practice Interview</option>
+                                <option value="technical">Technical Assessment</option>
+                                <option value="hr">HR Interview</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="interviewDate">Interview Date *</label>
+                            <input type="date" 
+                                   id="interviewDate" 
+                                   name="interview_date" 
+                                   class="form-control" 
+                                   required
+                                   min="{{ today }}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="interviewTime">Interview Time *</label>
+                            <input type="time" 
+                                   id="interviewTime" 
+                                   name="interview_time" 
+                                   class="form-control" 
+                                   required
+                                   value="{{ default_time }}">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="duration">Duration *</label>
+                        <select id="duration" name="duration" class="form-control" required>
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">60 minutes</option>
+                            <option value="90">90 minutes</option>
+                            <option value="120">120 minutes</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Questions Section -->
+                <div class="form-section">
+                    <h2 class="section-title">❓ Interview Questions</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Question Sets</label>
+                        <div class="question-preview" id="questionPreview">
+                            <p>Default questions will be assigned based on job role and interview type.</p>
+                            <div id="selectedQuestions">
+                                <!-- Questions will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="customizeQuestions" name="customize_questions">
+                            Customize Questions
+                        </label>
+                    </div>
+                    
+                    <div id="customQuestionsSection" style="display: none;">
+                        <div class="form-group">
+                            <button type="button" class="btn" onclick="window.location.href='/hr/questions?job_role=' + document.getElementById('jobRole').value">
+                                <span>✏️</span>
+                                <span>Edit Questions</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='/hr_dashboard'">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn" id="submitBtn">
+                        <span>📅</span>
+                        <span>Schedule Interview</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let candidates = [];
+        
+        // Load candidates for search
+        async function loadCandidates() {
+            try {
+                const response = await fetch('/hr/api/candidates');
+                if (response.ok) {
+                    candidates = await response.json();
+                }
+            } catch (error) {
+                console.error('Error loading candidates:', error);
+            }
+        }
+        
+        // Candidate search functionality
+        document.getElementById('candidateSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const resultsContainer = document.getElementById('candidateResults');
+            
+            if (searchTerm.length < 2) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            const filteredCandidates = candidates.filter(candidate => 
+                candidate.name.toLowerCase().includes(searchTerm) || 
+                candidate.email.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredCandidates.length > 0) {
+                resultsContainer.innerHTML = filteredCandidates.map(candidate => `
+                    <div class="candidate-item" onclick="selectCandidate('${candidate.email}', '${candidate.name}')">
+                        <div class="candidate-avatar">
+                            ${candidate.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="candidate-info">
+                            <h4>${candidate.name}</h4>
+                            <p>${candidate.email}</p>
+                            <small>${candidate.current_role || 'No role specified'}</small>
+                        </div>
+                    </div>
+                `).join('');
+                resultsContainer.style.display = 'block';
+            } else {
+                resultsContainer.innerHTML = '<div class="candidate-item" style="color: #666; text-align: center;">No candidates found</div>';
+                resultsContainer.style.display = 'block';
+            }
+        });
+        
+        // Select candidate from search results
+        function selectCandidate(email, name) {
+            document.getElementById('candidateEmail').value = email;
+            document.getElementById('candidateName').value = name;
+            document.getElementById('candidateResults').style.display = 'none';
+            document.getElementById('candidateSearch').value = '';
+        }
+        
+        // Hide search results when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.candidate-search')) {
+                document.getElementById('candidateResults').style.display = 'none';
+            }
+        });
+        
+        // Show/hide custom questions section
+        document.getElementById('customizeQuestions').addEventListener('change', function(e) {
+            const customSection = document.getElementById('customQuestionsSection');
+            customSection.style.display = e.target.checked ? 'block' : 'none';
+        });
+        
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('interviewDate').min = today;
+        if (!document.getElementById('interviewDate').value) {
+            document.getElementById('interviewDate').value = today;
+        }
+        
+        // Load questions for selected job role
+        document.getElementById('jobRole').addEventListener('change', async function() {
+            const jobRole = this.value;
+            if (!jobRole) return;
+            
+            try {
+                const response = await fetch(`/hr/api/questions?role=${encodeURIComponent(jobRole)}`);
+                if (response.ok) {
+                    const questions = await response.json();
+                    updateQuestionPreview(questions);
+                }
+            } catch (error) {
+                console.error('Error loading questions:', error);
+            }
+        });
+        
+        // Update question preview
+        function updateQuestionPreview(questions) {
+            const container = document.getElementById('selectedQuestions');
+            if (questions && questions.length > 0) {
+                container.innerHTML = questions.slice(0, 3).map((q, i) => `
+                    <div class="question-item">
+                        <strong>Q${i + 1}:</strong> ${q.text.substring(0, 100)}${q.text.length > 100 ? '...' : ''}
+                    </div>
+                `).join('');
+                
+                if (questions.length > 3) {
+                    container.innerHTML += `<div style="text-align: center; margin-top: 10px; color: #666;">+ ${questions.length - 3} more questions</div>`;
+                }
+            } else {
+                container.innerHTML = '<p>No questions available for this role. Default questions will be used.</p>';
+            }
+        }
+        
+        // Form submission
+        document.getElementById('scheduleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>⏳</span><span>Scheduling...</span>';
+            
+            // Hide any previous messages
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            
+            // Collect form data
+            const formData = {
+                candidate_email: document.getElementById('candidateEmail').value,
+                candidate_name: document.getElementById('candidateName').value,
+                interview_title: document.getElementById('interviewTitle').value,
+                job_role: document.getElementById('jobRole').value,
+                interview_type: document.getElementById('interviewType').value,
+                interview_date: document.getElementById('interviewDate').value,
+                interview_time: document.getElementById('interviewTime').value,
+                duration: parseInt(document.getElementById('duration').value),
+                customize_questions: document.getElementById('customizeQuestions').checked
+            };
+            
+            try {
+                const response = await fetch('/hr/api/schedule_interview', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    // Show success message
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('successMessage').innerHTML = 
+                        `✅ Interview scheduled successfully!<br>
+                         <strong>Interview ID:</strong> ${result.interview_id}<br>
+                         <strong>Candidate notified:</strong> ${formData.candidate_email}`;
+                    
+                    // Clear form after successful submission
+                    setTimeout(() => {
+                        document.getElementById('scheduleForm').reset();
+                        document.getElementById('interviewDate').value = today;
+                        document.getElementById('selectedQuestions').innerHTML = 
+                            '<p>Default questions will be assigned based on job role and interview type.</p>';
+                        document.getElementById('successMessage').style.display = 'none';
+                    }, 5000);
+                    
+                    // Auto-sync with candidate dashboard
+                    await syncWithCandidate(result.interview_id, formData.candidate_email);
+                    
+                } else {
+                    throw new Error(result.error || 'Failed to schedule interview');
+                }
+                
+            } catch (error) {
+                // Show error message
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('errorMessage').textContent = `❌ Error: ${error.message}`;
+                
+            } finally {
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+        
+        // Sync interview with candidate dashboard
+        async function syncWithCandidate(interviewId, candidateEmail) {
+            try {
+                const response = await fetch('/hr/api/sync_interview', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        interview_id: interviewId,
+                        candidate_email: candidateEmail
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    console.log('Interview synced with candidate dashboard');
+                    
+                    // Send notification to candidate
+                    await sendCandidateNotification(candidateEmail, interviewId);
+                    
+                } else {
+                    console.warn('Failed to sync with candidate dashboard:', result.error);
+                }
+            } catch (error) {
+                console.error('Error syncing with candidate:', error);
+            }
+        }
+        
+        // Send notification to candidate
+        async function sendCandidateNotification(candidateEmail, interviewId) {
+            try {
+                const response = await fetch('/hr/api/notify_candidate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        candidate_email: candidateEmail,
+                        interview_id: interviewId,
+                        type: 'interview_scheduled'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    console.log('Notification sent to candidate:', candidateEmail);
+                }
+            } catch (error) {
+                console.error('Error sending notification:', error);
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadCandidates();
+            console.log('Schedule page initialized');
+        });
+    </script>
+</body>
+</html>

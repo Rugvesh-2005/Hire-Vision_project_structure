@@ -1,0 +1,1082 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Room - {{ interview.title }}</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            height: 100vh;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .main-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .video-section {
+            flex: 2;
+            background: #16213e;
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .video-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #localVideo {
+            width: 100%;
+            height: 100%;
+            max-width: 800px;
+            border-radius: 10px;
+            background: #0f3460;
+            object-fit: cover;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .interview-section {
+            flex: 1;
+            background: #16213e;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .round-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        
+        .round-timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4cc9f0;
+        }
+        
+        .question-container {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #f8f9fa;
+        }
+        
+        .answer-container {
+            margin-top: 20px;
+        }
+        
+        .answer-input {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #4cc9f0;
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1rem;
+            resize: none;
+            min-height: 100px;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            border-color: #7209b7;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f72585 0%, #b5179e 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #2ec4b6 0%, #20a39e 100%);
+            color: white;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: #16213e;
+            border-radius: 15px;
+            padding: 20px;
+        }
+        
+        .panel h3 {
+            margin-bottom: 15px;
+            color: #f8f9fa;
+            font-size: 1.1rem;
+        }
+        
+        .analysis-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .metric {
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .metric-name {
+            font-size: 0.9em;
+            color: #adb5bd;
+        }
+        
+        .metric-value {
+            font-weight: bold;
+            color: #4cc9f0;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+        
+        .message {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        
+        .message.system {
+            background: rgba(76, 201, 240, 0.2);
+            border-left: 3px solid #4cc9f0;
+        }
+        
+        .message.hr {
+            background: rgba(247, 37, 133, 0.2);
+            border-left: 3px solid #f72585;
+        }
+        
+        .message-input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-dot.recording {
+            background: #f72585;
+            animation: pulse 1s infinite;
+        }
+        
+        .status-dot.analyzing {
+            background: #4cc9f0;
+            animation: pulse 1s infinite;
+        }
+        
+        .status-dot.ready {
+            background: #2ec4b6;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .round-complete {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4cc9f0;
+            margin: 20px 0;
+        }
+        
+        .feedback-text {
+            color: #adb5bd;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .aptitude-options {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .option-btn {
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        
+        .option-btn:hover {
+            background: rgba(76, 201, 240, 0.2);
+            border-color: #4cc9f0;
+        }
+        
+        .option-btn.selected {
+            background: rgba(76, 201, 240, 0.3);
+            border-color: #4cc9f0;
+        }
+        
+        .option-btn.correct {
+            background: rgba(46, 196, 182, 0.3);
+            border-color: #2ec4b6;
+        }
+        
+        .option-btn.incorrect {
+            background: rgba(247, 37, 133, 0.3);
+            border-color: #f72585;
+        }
+        
+        .countdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 10rem;
+            color: #4cc9f0;
+            z-index: 1000;
+        }
+        
+        .transcript-display {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            min-height: 50px;
+            max-height: 100px;
+            overflow-y: auto;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Section -->
+        <div class="main-section">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div class="video-container">
+                    <video id="localVideo" autoplay muted></video>
+                    <div class="video-overlay">
+                        <div class="status-indicator">
+                            <div class="status-dot ready" id="recordingStatus"></div>
+                            <span id="statusText">Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Interview Section -->
+            <div class="interview-section">
+                <div class="round-info">
+                    <div>
+                        <h2 id="roundTitle">Introduction Round</h2>
+                        <p id="roundDescription">You have 15 seconds to introduce yourself</p>
+                    </div>
+                    <div class="round-timer" id="timer">00:15</div>
+                </div>
+                
+                <div class="question-container" id="questionContainer">
+                    <div class="question-text" id="questionText">
+                        Please introduce yourself clearly. Speak about your background, experience, and career goals.
+                    </div>
+                    
+                    <!-- Answer area will be dynamically populated based on round -->
+                    <div id="answerArea">
+                        <div class="answer-container">
+                            <p style="color: #adb5bd; margin-bottom: 10px;">Speak clearly into your microphone...</p>
+                            <div class="controls">
+                                <button class="btn btn-primary" id="recordBtn">🎤 Start Recording</button>
+                                <button class="btn btn-danger" id="stopBtn" disabled>⏹ Stop Recording</button>
+                                <button class="btn btn-success" id="submitBtn" disabled>✓ Submit Answer</button>
+                            </div>
+                            <div id="transcript" class="transcript-display"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Live Analysis Panel -->
+            <div class="panel">
+                <h3>📊 Live Analysis</h3>
+                <div class="analysis-container" id="analysisContainer">
+                    <div class="metric">
+                        <div class="metric-header">
+                            <span class="metric-name">Confidence</span>
+                            <span class="metric-value" id="confidenceValue">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="confidenceBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-header">
+                            <span class="metric-name">Clarity</span>
+                            <span class="metric-value" id="clarityValue">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="clarityBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-header">
+                            <span class="metric-name">Eye Contact</span>
+                            <span class="metric-value" id="eyeContactValue">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="eyeContactBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-header">
+                            <span class="metric-name">Emotion</span>
+                            <span class="metric-value" id="emotionValue">Neutral</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="emotionBar" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-header">
+                            <span class="metric-name">Filler Words</span>
+                            <span class="metric-value" id="fillerValue">0</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="fillerBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Panel -->
+            <div class="panel chat-container">
+                <h3>💬 Messages</h3>
+                <div class="messages" id="chatMessages">
+                    <div class="message system">
+                        Welcome to your interview! The system is ready.
+                    </div>
+                </div>
+                {% if user.role == 'hr' %}
+                <input type="text" class="message-input" id="messageInput" placeholder="Type a message..." onkeypress="handleMessageInput(event)">
+                {% endif %}
+            </div>
+            
+            <!-- Instructions Panel -->
+            <div class="panel">
+                <h3>📋 Instructions</h3>
+                <div id="instructions">
+                    <p style="font-size: 0.9em; color: #adb5bd;">
+                        1. Ensure good lighting and clear audio<br>
+                        2. Maintain eye contact with camera<br>
+                        3. Speak clearly and confidently<br>
+                        4. Stay within time limits
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Countdown Overlay -->
+    <div class="countdown-overlay" id="countdownOverlay" style="display: none;"></div>
+
+    <script>
+        // Socket.io connection
+        const socket = io();
+        const roomId = '{{ interview._id }}';
+        const userId = '{{ user.id }}';
+        const userRole = '{{ user.role }}';
+        
+        // Media stream variables
+        let localStream = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let roundTimer = null;
+        let timeLeft = 15;
+        let currentRound = 1;
+        let currentQuestionId = null;
+        let selectedOption = null;
+        
+        // Sample questions for different rounds
+        const questions = {
+            1: {
+                text: "Please introduce yourself clearly. Speak about your background, experience, and career goals.",
+                type: "introduction",
+                duration: 15
+            },
+            2: {
+                text: "Why are you interested in this position and what makes you a good fit for our company?",
+                type: "hr",
+                duration: 180
+            },
+            3: {
+                text: "If a train travels at 60 km/h for 2.5 hours, how far does it travel?",
+                type: "aptitude",
+                options: ["120 km", "150 km", "180 km", "200 km"],
+                correct: "150 km",
+                duration: 60
+            },
+            4: {
+                text: "What is the difference between SQL and NoSQL databases? Explain with examples.",
+                type: "technical",
+                duration: 120
+            }
+        };
+        
+        // Join room on connection
+        socket.emit('join_room', {
+            room: roomId,
+            user: {
+                id: userId,
+                name: '{{ user.name }}',
+                role: userRole
+            }
+        });
+        
+        // Initialize media
+        async function initMedia() {
+            try {
+                const constraints = {
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    },
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                };
+                
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                document.getElementById('localVideo').srcObject = localStream;
+                
+                updateStatus('Ready to start', 'ready');
+                
+                // Start sending video frames for analysis
+                sendVideoFrames();
+                
+            } catch (error) {
+                console.error('Error accessing media devices:', error);
+                addMessage('Please allow camera and microphone access to continue.', 'system');
+            }
+        }
+        
+        // Send video frames for analysis
+        function sendVideoFrames() {
+            const video = document.getElementById('localVideo');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 320;
+            canvas.height = 240;
+            
+            function captureFrame() {
+                if (!video.videoWidth || !video.videoHeight) {
+                    requestAnimationFrame(captureFrame);
+                    return;
+                }
+                
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const frameData = canvas.toDataURL('image/jpeg', 0.5);
+                
+                // Send frame data to server
+                socket.emit('video_frame', {
+                    room: roomId,
+                    frame_data: frameData
+                });
+                
+                setTimeout(captureFrame, 2000); // Send every 2 seconds
+            }
+            
+            captureFrame();
+        }
+        
+        // Audio recording
+        function startAudioRecording() {
+            if (!localStream) return;
+            
+            audioChunks = [];
+            const audioTrack = localStream.getAudioTracks()[0];
+            const audioStream = new MediaStream([audioTrack]);
+            
+            mediaRecorder = new MediaRecorder(audioStream, {
+                mimeType: 'audio/webm;codecs=opus'
+            });
+            
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    audioChunks.push(event.data);
+                    
+                    // Convert to base64 for sending
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        socket.emit('audio_chunk', {
+                            room: roomId,
+                            chunk: reader.result
+                        });
+                    };
+                    reader.readAsDataURL(event.data);
+                }
+            };
+            
+            mediaRecorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                console.log('Audio recorded:', audioUrl);
+                
+                // Process complete recording
+                processCompleteRecording();
+            };
+            
+            mediaRecorder.start(1000); // Collect data every second
+            isRecording = true;
+            updateStatus('Recording...', 'recording');
+            
+            document.getElementById('recordBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('submitBtn').disabled = false;
+            
+            // Start timer for the round
+            startTimer(questions[currentRound].duration);
+        }
+        
+        function stopAudioRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                updateStatus('Processing...', 'analyzing');
+                
+                document.getElementById('recordBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+            }
+        }
+        
+        function processCompleteRecording() {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            
+            reader.onload = () => {
+                // Send to server for processing
+                socket.emit('process_audio_answer', {
+                    room: roomId,
+                    round: currentRound,
+                    audio_data: reader.result
+                });
+            };
+            
+            reader.readAsDataURL(audioBlob);
+        }
+        
+        // Timer functions
+        function startTimer(duration) {
+            timeLeft = duration;
+            updateTimerDisplay();
+            
+            if (roundTimer) clearInterval(roundTimer);
+            
+            roundTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(roundTimer);
+                    onTimeUp();
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Round management
+        function startRound(roundNumber) {
+            currentRound = roundNumber;
+            const question = questions[roundNumber];
+            
+            // Update UI for round
+            document.getElementById('roundTitle').textContent = getRoundTitle(roundNumber);
+            document.getElementById('roundDescription').textContent = getRoundDescription(roundNumber);
+            document.getElementById('questionText').textContent = question.text;
+            
+            // Set up answer area based on round type
+            setupAnswerArea(roundNumber);
+            
+            // Show countdown for first round
+            if (roundNumber === 1) {
+                showCountdown(3);
+            }
+            
+            addMessage(`Round ${roundNumber} started: ${getRoundTitle(roundNumber)}`, 'system');
+        }
+        
+        function getRoundTitle(roundNumber) {
+            const titles = {
+                1: 'Introduction Round',
+                2: 'HR Round',
+                3: 'Aptitude Round',
+                4: 'Technical Round'
+            };
+            return titles[roundNumber] || `Round ${roundNumber}`;
+        }
+        
+        function getRoundDescription(roundNumber) {
+            const descriptions = {
+                1: 'You have 15 seconds to introduce yourself',
+                2: 'Answer HR questions (3 minutes per question)',
+                3: 'Solve aptitude questions (1 minute per question)',
+                4: 'Answer technical questions (2 minutes per question)'
+            };
+            return descriptions[roundNumber] || '';
+        }
+        
+        function setupAnswerArea(roundNumber) {
+            const answerArea = document.getElementById('answerArea');
+            const question = questions[roundNumber];
+            
+            if (roundNumber === 1 || roundNumber === 2 || roundNumber === 4) {
+                // Voice-based answers
+                answerArea.innerHTML = `
+                    <div class="answer-container">
+                        <p style="color: #adb5bd; margin-bottom: 10px;">Speak clearly into your microphone...</p>
+                        <div class="controls">
+                            <button class="btn btn-primary" id="recordBtn">🎤 Start Recording</button>
+                            <button class="btn btn-danger" id="stopBtn" disabled>⏹ Stop Recording</button>
+                            <button class="btn btn-success" id="submitBtn" disabled>✓ Submit Answer</button>
+                        </div>
+                        <div id="transcript" class="transcript-display"></div>
+                    </div>
+                `;
+                
+                // Re-attach event listeners
+                document.getElementById('recordBtn').onclick = startAudioRecording;
+                document.getElementById('stopBtn').onclick = stopAudioRecording;
+                document.getElementById('submitBtn').onclick = submitAudioAnswer;
+                
+            } else if (roundNumber === 3) {
+                // Aptitude round with multiple choice
+                let optionsHTML = '';
+                question.options.forEach((option, index) => {
+                    optionsHTML += `
+                        <button class="option-btn" onclick="selectAptitudeOption(this, '${option}')">
+                            ${option}
+                        </button>
+                    `;
+                });
+                
+                answerArea.innerHTML = `
+                    <div class="answer-container">
+                        <div class="aptitude-options" id="optionsContainer">
+                            ${optionsHTML}
+                        </div>
+                        <div class="controls" style="margin-top: 15px;">
+                            <button class="btn btn-success" id="submitAptitudeBtn" onclick="submitAptitudeAnswer()" disabled>Submit Answer</button>
+                        </div>
+                    </div>
+                `;
+                
+                // Start timer for aptitude round
+                startTimer(question.duration);
+            }
+        }
+        
+        function selectAptitudeOption(button, option) {
+            // Deselect all
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Select clicked
+            button.classList.add('selected');
+            selectedOption = option;
+            
+            // Enable submit button
+            document.getElementById('submitAptitudeBtn').disabled = false;
+        }
+        
+        function submitAptitudeAnswer() {
+            if (!selectedOption) {
+                alert('Please select an option.');
+                return;
+            }
+            
+            const question = questions[3];
+            const isCorrect = selectedOption === question.correct;
+            
+            // Show feedback
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                if (btn.textContent === question.correct) {
+                    btn.classList.add('correct');
+                }
+                if (btn.textContent === selectedOption && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            addMessage(`Aptitude answer submitted: ${selectedOption} (${isCorrect ? 'Correct' : 'Incorrect'})`, 'system');
+            
+            // Disable buttons
+            document.getElementById('submitAptitudeBtn').disabled = true;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+            
+            // Move to next round after delay
+            setTimeout(() => {
+                if (currentRound < 4) {
+                    startRound(currentRound + 1);
+                } else {
+                    completeInterview();
+                }
+            }, 2000);
+        }
+        
+        // Show countdown before starting
+        function showCountdown(seconds) {
+            const overlay = document.getElementById('countdownOverlay');
+            overlay.style.display = 'flex';
+            
+            let count = seconds;
+            overlay.textContent = count;
+            
+            const countdown = setInterval(() => {
+                count--;
+                overlay.textContent = count;
+                
+                if (count <= 0) {
+                    clearInterval(countdown);
+                    overlay.style.display = 'none';
+                    // Auto-start recording for introduction round
+                    if (currentRound === 1) {
+                        startAudioRecording();
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Submit audio answer
+        function submitAudioAnswer() {
+            stopAudioRecording();
+            
+            addMessage(`Round ${currentRound} answer submitted`, 'system');
+            
+            // Move to next round
+            setTimeout(() => {
+                if (currentRound < 4) {
+                    startRound(currentRound + 1);
+                } else {
+                    completeInterview();
+                }
+            }, 2000);
+        }
+        
+        function completeInterview() {
+            addMessage('Interview completed! Calculating final score...', 'system');
+            
+            document.getElementById('questionContainer').innerHTML = `
+                <div class="round-complete">
+                    <h2>🎉 Interview Complete!</h2>
+                    <div class="score-display" id="finalScore">Calculating...</div>
+                    <p class="feedback-text">Thank you for completing the interview.</p>
+                    <button class="btn btn-primary" onclick="viewResults()">View Detailed Results</button>
+                </div>
+            `;
+            
+            // Simulate score calculation
+            setTimeout(() => {
+                const score = Math.floor(Math.random() * 30) + 70; // Random score 70-100
+                document.getElementById('finalScore').textContent = `${score}%`;
+                addMessage(`Final score: ${score}%`, 'system');
+            }, 2000);
+        }
+        
+        function viewResults() {
+            window.location.href = `/results/{{ interview._id }}`;
+        }
+        
+        // Update status display
+        function updateStatus(text, status) {
+            document.getElementById('statusText').textContent = text;
+            const statusDot = document.getElementById('recordingStatus');
+            
+            statusDot.className = 'status-dot';
+            if (status) {
+                statusDot.classList.add(status);
+            }
+        }
+        
+        function addMessage(text, type) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function updateMetric(metric, value, isText = false) {
+            const valueElement = document.getElementById(`${metric}Value`);
+            const barElement = document.getElementById(`${metric}Bar`);
+            
+            if (isText) {
+                valueElement.textContent = value;
+            } else {
+                const percentage = Math.min(100, Math.max(0, value));
+                valueElement.textContent = `${percentage.toFixed(0)}%`;
+                barElement.style.width = `${percentage}%`;
+            }
+        }
+        
+        function onTimeUp() {
+            if (currentRound === 1 || currentRound === 2 || currentRound === 4) {
+                stopAudioRecording();
+                submitAudioAnswer();
+            } else if (currentRound === 3) {
+                if (selectedOption) {
+                    submitAptitudeAnswer();
+                } else {
+                    addMessage('Time\'s up! No answer selected.', 'system');
+                    // Auto-move to next round
+                    setTimeout(() => {
+                        if (currentRound < 4) {
+                            startRound(currentRound + 1);
+                        } else {
+                            completeInterview();
+                        }
+                    }, 2000);
+                }
+            }
+            addMessage('Time\'s up!', 'system');
+        }
+        
+        function handleMessageInput(event) {
+            if (event.key === 'Enter' && userRole === 'hr') {
+                const input = document.getElementById('messageInput');
+                const message = input.value.trim();
+                
+                if (message) {
+                    socket.emit('chat_message', {
+                        room: roomId,
+                        message: message,
+                        sender: 'HR'
+                    });
+                    
+                    addMessage(`HR: ${message}`, 'hr');
+                    input.value = '';
+                }
+            }
+        }
+        
+        // Socket event handlers
+        socket.on('connect', () => {
+            addMessage('Connected to interview server', 'system');
+        });
+        
+        socket.on('connected', (data) => {
+            console.log('Connected:', data);
+        });
+        
+        socket.on('user_joined', (data) => {
+            addMessage(`${data.user.name} joined the interview`, 'system');
+        });
+        
+        socket.on('audio_feedback', (data) => {
+            updateMetric('confidence', data.confidence * 100);
+            updateMetric('clarity', data.clarity * 100);
+        });
+        
+        socket.on('video_feedback', (data) => {
+            updateMetric('eyeContact', data.eye_contact * 100);
+            updateMetric('emotion', data.emotion, true);
+        });
+        
+        socket.on('interview_started', (data) => {
+            addMessage('Interview started!', 'system');
+            startRound(1);
+        });
+        
+        socket.on('round_completed', (data) => {
+            addMessage(`Round ${data.round} completed! Score: ${data.score}`, 'system');
+        });
+        
+        socket.on('chat_message', (data) => {
+            addMessage(`${data.sender}: ${data.message}`, data.sender.toLowerCase());
+        });
+        
+        // Initialize everything when page loads
+        window.addEventListener('load', () => {
+            initMedia();
+            
+            // Auto-start interview after 2 seconds
+            setTimeout(() => {
+                if (userRole === 'candidate') {
+                    socket.emit('start_interview', {
+                        room: roomId,
+                        interview_id: '{{ interview._id }}'
+                    });
+                }
+            }, 2000);
+        });
+        
+        // Handle beforeunload
+        window.addEventListener('beforeunload', () => {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            if (roundTimer) {
+                clearInterval(roundTimer);
+            }
+        });
+    </script>
+</body>
+</html>
